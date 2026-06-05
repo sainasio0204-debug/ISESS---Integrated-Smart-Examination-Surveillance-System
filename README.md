@@ -1,0 +1,2 @@
+# ISESS---Integrated-Smart-Examination-Surveillance-System
+ISESS (Integrated Exam Surveillance System) is an AI-powered proctoring platform that combines YOLOv8 object detection, MediaPipe pose estimation, and a Flask-based backend to monitor examinations in real time. The system detects suspicious behavior, automates attendance, performs risk assessment, and supports scalable multi-student surveillance.
