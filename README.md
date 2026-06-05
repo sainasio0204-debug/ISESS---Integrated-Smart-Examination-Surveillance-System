@@ -1,5 +1,3 @@
-Here's a clean, professional, and well-structured **README.md** for your ISESS project:
-
 ```markdown
 # ISESS - Integrated Smart Examination Surveillance System
 
