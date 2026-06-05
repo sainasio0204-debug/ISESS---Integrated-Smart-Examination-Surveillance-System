@@ -1,0 +1,52 @@
+# ── Secrets ────────────────────────────────────────────
+.env
+.env.*
+
+# ── Python cache ────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+
+# ── Virtual environment ─────────────────────────────────
+venv/
+.venv/
+env/
+
+# ── IDE ─────────────────────────────────────────────────
+.idea/
+.vscode/
+*.iml
+
+# ── pytest ──────────────────────────────────────────────
+.pytest_cache/
+
+# ── Databases (contain real student/session data) ───────
+*.db
+*.sqlite3
+
+# ── Large model & binary files ──────────────────────────
+models/
+shape_predictor_68_face_landmarks.dat
+*.whl
+4.8.0
+
+# ── Biometric / sensitive data ──────────────────────────
+data/embeddings/*
+!data/embeddings/.gitkeep
+
+# ── Media folders (large files, personal data) ──────────
+Images/*
+!Images/.gitkeep
+
+recordings/*
+!recordings/.gitkeep
+
+# ── Generated outputs (not source) ──────────────────────
+results/
+
+demo/
+
+# ── OS files ────────────────────────────────────────────
+.DS_Store
+Thumbs.db

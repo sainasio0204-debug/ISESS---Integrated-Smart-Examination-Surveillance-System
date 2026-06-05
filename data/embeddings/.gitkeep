@@ -1,0 +1,3 @@
+# This directory stores student face embeddings as .pkl files
+# Each file contains: {"roll_no": str, "name": str, "encoding": np.ndarray}
+# Run: python enroll_from_images.py to generate embeddings

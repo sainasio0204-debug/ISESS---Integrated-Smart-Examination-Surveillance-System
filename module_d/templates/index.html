@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISESS Dashboard</title>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #0f0f13;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+        
+        /* Top Bar */
+        .top-bar {
+            background: linear-gradient(180deg, #1a1a20 0%, #15151a 100%);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2a2a35;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .top-bar .title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #4ade80;
+        }
+        
+        .top-bar .session-info {
+            text-align: center;
+        }
+        
+        .top-bar .session-info .subject {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        .top-bar .session-info .session-id {
+            font-size: 0.75rem;
+            color: #888;
+        }
+        
+        .top-bar .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #ef4444;
+            transition: background-color 0.3s;
+        }
+        
+        .status-dot.connected {
+            background-color: #22c55e;
+        }
+        
+        .top-bar .clock {
+            font-size: 1rem;
+            color: #aaa;
+            font-family: monospace;
+        }
+        
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 60% 40%;
+            gap: 15px;
+            padding: 15px;
+            min-height: calc(100vh - 130px);
+        }
+        
+        /* Seat Grid Panel */
+        .seat-panel {
+            background: #16161b;
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid #2a2a35;
+        }
+        
+        .panel-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .seat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+        }
+        
+        .seat-cell {
+            background: #1e1e24;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .seat-cell:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        
+        .seat-cell.green {
+            background: linear-gradient(135deg, #166534 0%, #14532d 100%);
+            border-color: #22c55e;
+        }
+        
+        .seat-cell.amber {
+            background: linear-gradient(135deg, #854d0e 0%, #713f12 100%);
+            border-color: #eab308;
+        }
+        
+        .seat-cell.red {
+            background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 100%);
+            border-color: #ef4444;
+        }
+        
+        .seat-cell.empty {
+            background: #1a1a1f;
+            border-color: #333;
+            opacity: 0.5;
+        }
+        
+        .seat-cell .seat-label {
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+        
+        .seat-cell .student-name {
+            font-size: 0.75rem;
+            color: #aaa;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .seat-cell .score-badge {
+            display: inline-block;
+            background: rgba(0,0,0,0.4);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+        
+        .seat-cell.pulse {
+            animation: pulse 0.5s ease-in-out 2;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); box-shadow: 0 0 20px rgba(74, 222, 128, 0.5); }
+        }
+        
+        /* Incident Log Panel */
+        .incident-panel {
+            background: #16161b;
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid #2a2a35;
+            display: flex;
+            flex-direction: column;
+            max-height: calc(100vh - 130px);
+        }
+        
+        .incident-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .incident-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .incident-list::-webkit-scrollbar-track {
+            background: #1a1a1f;
+        }
+        
+        .incident-list::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 3px;
+        }
+        
+        .incident-item {
+            background: #1e1e24;
+            border-radius: 8px;
+            padding: 12px;
+            border-left: 4px solid #888;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .incident-item.HIGH {
+            border-left-color: #ef4444;
+            background: linear-gradient(90deg, rgba(239,68,68,0.1) 0%, #1e1e24 100%);
+        }
+        
+        .incident-item.MEDIUM {
+            border-left-color: #f97316;
+            background: linear-gradient(90deg, rgba(249,115,22,0.1) 0%, #1e1e24 100%);
+        }
+        
+        .incident-item.LOW {
+            border-left-color: #eab308;
+            background: linear-gradient(90deg, rgba(234,179,8,0.1) 0%, #1e1e24 100%);
+        }
+        
+        .incident-item .incident-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        
+        .incident-item .severity-badge {
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        
+        .severity-badge.HIGH { background: #ef4444; }
+        .severity-badge.MEDIUM { background: #f97316; }
+        .severity-badge.LOW { background: #eab308; color: #000; }
+        .severity-badge.LOW-MEDIUM { background: #fb923c; color: #000; }
+        
+        .incident-item .event-type {
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+        }
+        
+        .incident-item .incident-details {
+            font-size: 0.75rem;
+            color: #888;
+        }
+        
+        .incident-item .timestamp {
+            font-size: 0.7rem;
+            color: #666;
+            margin-top: 6px;
+        }
+        
+        /* Bottom Bar */
+        .bottom-bar {
+            background: #16161b;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            border-top: 1px solid #2a2a35;
+            position: sticky;
+            bottom: 0;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-item .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .stat-item .stat-label {
+            font-size: 0.75rem;
+            color: #888;
+            text-transform: uppercase;
+        }
+        
+        .stat-item .stat-value.green { color: #22c55e; }
+        .stat-item .stat-value.amber { color: #eab308; }
+        .stat-item .stat-value.red { color: #ef4444; }
+        
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: #1e1e24;
+            border-radius: 12px;
+            padding: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .modal-close:hover {
+            color: #fff;
+        }
+        
+        .incident-history-item {
+            padding: 10px;
+            background: #16161b;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .seat-panel {
+                order: 1;
+            }
+            
+            .incident-panel {
+                order: 2;
+                max-height: 400px;
+            }
+            
+            .top-bar {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            
+            .top-bar .session-info {
+                order: 3;
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 500px) {
+            .seat-grid {
+                grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            }
+            
+            .bottom-bar {
+                gap: 20px;
+            }
+            
+            .stat-item .stat-value {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="title">ISESS Dashboard</div>
+        <div class="session-info">
+            <div class="subject">{{ subject }}</div>
+            <div class="session-id">{{ session_id }}</div>
+        </div>
+        <div class="status">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="connectionStatus">Connecting...</span>
+            <span class="clock" id="clock"></span>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Seat Grid Panel -->
+        <div class="seat-panel">
+            <div class="panel-title">Seat Grid</div>
+            <div class="seat-grid" id="seatGrid">
+                <!-- Seats will be rendered here -->
+            </div>
+        </div>
+        
+        <!-- Incident Log Panel -->
+        <div class="incident-panel">
+            <div class="panel-title">Incident Log</div>
+            <div class="incident-list" id="incidentList">
+                <!-- Incidents will be rendered here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bottom Bar -->
+    <div class="bottom-bar">
+        <div class="stat-item">
+            <div class="stat-value green" id="statStudents">0</div>
+            <div class="stat-label">Students Present</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" id="statIncidents">0</div>
+            <div class="stat-label">Total Incidents</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value red" id="statHigh">0</div>
+            <div class="stat-label">High</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value amber" id="statMedium">0</div>
+            <div class="stat-label">Medium</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value green" id="statLow">0</div>
+            <div class="stat-label">Low</div>
+        </div>
+    </div>
+    
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Student Incidents</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+    
+    <script>
+        const sessionId = "{{ session_id }}";
+        let socket = null;
+        let seatData = {};
+        let incidentData = [];
+        let studentScores = {};
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateClock();
+            setInterval(updateClock, 1000);
+            
+            if (sessionId && sessionId !== "NO_SESSION") {
+                fetchInitialData();
+                connectSocket();
+            }
+        });
+        
+        // Update clock
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent = 
+                now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        
+        // Fetch initial data
+        async function fetchInitialData() {
+            try {
+                // Fetch attendance
+                const attResp = await fetch(`/api/session/${sessionId}/attendance`);
+                const attendance = await attResp.json();
+                
+                // Fetch incidents
+                const incResp = await fetch(`/api/session/${sessionId}/incidents`);
+                incidentData = await incResp.json();
+                
+                // Fetch seat map
+                const seatResp = await fetch(`/api/session/${sessionId}/seat-map`);
+                seatData = await seatResp.json();
+                
+                // Calculate scores from incidents
+                incidentData.forEach(inc => {
+                    const rollNo = inc.roll_no;
+                    studentScores[rollNo] = inc.total_score;
+                });
+                
+                renderSeatGrid();
+                renderIncidents();
+                updateStats();
+                
+            } catch (error) {
+                console.error('Error fetching initial data:', error);
+            }
+        }
+        
+        // Connect Socket.IO
+        function connectSocket() {
+            socket = io();
+            
+            socket.on('connect', () => {
+                document.getElementById('statusDot').classList.add('connected');
+                document.getElementById('connectionStatus').textContent = 'Connected';
+            });
+            
+            socket.on('disconnect', () => {
+                document.getElementById('statusDot').classList.remove('connected');
+                document.getElementById('connectionStatus').textContent = 'Disconnected';
+            });
+            
+            socket.on('incident_update', (data) => {
+                handleNewIncident(data);
+            });
+            
+            socket.on('initial_incidents', (incidents) => {
+                incidentData = incidents;
+                renderIncidents();
+                updateStats();
+            });
+            
+            socket.on('refresh_data', (data) => {
+                seatData = data.seat_map;
+                incidentData = data.incidents;
+                renderSeatGrid();
+                renderIncidents();
+                updateStats();
+            });
+        }
+        
+        // Handle new incident
+        function handleNewIncident(incident) {
+            // Add to beginning of array
+            incidentData.unshift(incident);
+            
+            // Update student score
+            studentScores[incident.roll_no] = incident.total_score;
+            
+            // Re-render
+            renderIncidents();
+            updateStats();
+            
+            // Update and pulse seat cell
+            updateSeatCell(incident);
+        }
+        
+        // Render seat grid
+        function renderSeatGrid() {
+            const grid = document.getElementById('seatGrid');
+            grid.innerHTML = '';
+            
+            // Get unique seats from seat map or use default layout
+            const seats = Object.keys(seatData).length > 0 
+                ? Object.keys(seatData) 
+                : generateDefaultSeats();
+            
+            seats.forEach(seatNo => {
+                const cell = document.createElement('div');
+                cell.className = 'seat-cell';
+                cell.setAttribute('data-seat', seatNo);
+                
+                const student = seatData[seatNo] || {};
+                const rollNo = student.roll_no || '';
+                const name = student.name || 'Empty';
+                const score = studentScores[rollNo] || 0;
+                
+                // Determine color class
+                let colorClass = 'empty';
+                if (rollNo) {
+                    if (score >= 10) colorClass = 'red';
+                    else if (score >= 4) colorClass = 'amber';
+                    else colorClass = 'green';
+                }
+                
+                cell.classList.add(colorClass);
+                
+                cell.innerHTML = `
+                    <div class="seat-label">${seatNo}</div>
+                    <div class="student-name">${name}</div>
+                    ${rollNo ? `<div class="score-badge">Score: ${score}</div>` : ''}
+                `;
+                
+                cell.onclick = () => showStudentIncidents(seatNo, rollNo, name);
+                
+                grid.appendChild(cell);
+            });
+        }
+        
+        // Generate default seat layout
+        function generateDefaultSeats() {
+            const seats = [];
+            for (const row of ['A', 'B', 'C', 'D']) {
+                for (let i = 1; i <= 6; i++) {
+                    seats.push(`${row}${i}`);
+                }
+            }
+            return seats;
+        }
+        
+        // Update seat cell
+        function updateSeatCell(incident) {
+            const seatNo = incident.seat_no;
+            const cell = document.querySelector(`[data-seat="${seatNo}"]`);
+            
+            if (cell) {
+                const rollNo = incident.roll_no;
+                const name = incident.name;
+                const score = incident.total_score;
+                
+                // Remove old color classes
+                cell.classList.remove('green', 'amber', 'red', 'empty');
+                
+                // Add new color class
+                let colorClass = 'green';
+                if (score >= 10) colorClass = 'red';
+                else if (score >= 4) colorClass = 'amber';
+                
+                cell.classList.add(colorClass);
+                
+                // Update content
+                cell.querySelector('.student-name').textContent = name;
+                
+                let badge = cell.querySelector('.score-badge');
+                if (!badge) {
+                    badge = document.createElement('div');
+                    badge.className = 'score-badge';
+                    cell.appendChild(badge);
+                }
+                badge.textContent = `Score: ${score}`;
+                
+                // Pulse animation
+                cell.classList.remove('pulse');
+                void cell.offsetWidth; // Trigger reflow
+                cell.classList.add('pulse');
+            } else {
+                // Seat doesn't exist, re-render grid
+                renderSeatGrid();
+            }
+        }
+        
+        // Render incidents
+        function renderIncidents() {
+            const list = document.getElementById('incidentList');
+            list.innerHTML = '';
+            
+            incidentData.forEach(incident => {
+                const item = document.createElement('div');
+                item.className = `incident-item ${incident.severity}`;
+                
+                const time = new Date(incident.timestamp).toLocaleTimeString('en-US', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+                
+                item.innerHTML = `
+                    <div class="incident-header">
+                        <span class="severity-badge ${incident.severity}">${incident.severity}</span>
+                        <span>${time}</span>
+                    </div>
+                    <div class="event-type">${formatEventType(incident.event_type)}</div>
+                    <div class="incident-details">
+                        ${incident.name} (${incident.roll_no}) — Seat ${incident.seat_no} — Score: ${incident.total_score}
+                    </div>
+                    <div class="timestamp">${new Date(incident.timestamp).toLocaleString()}</div>
+                `;
+                
+                list.appendChild(item);
+            });
+        }
+        
+        // Format event type
+        function formatEventType(type) {
+            return type.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+        }
+        
+        // Update stats
+        function updateStats() {
+            // Count severity
+            const counts = { HIGH: 0, MEDIUM: 0, LOW: 0 };
+            incidentData.forEach(inc => {
+                const sev = inc.severity;
+                if (counts.hasOwnProperty(sev)) counts[sev]++;
+            });
+            
+            document.getElementById('statStudents').textContent = Object.keys(seatData).length;
+            document.getElementById('statIncidents').textContent = incidentData.length;
+            document.getElementById('statHigh').textContent = counts.HIGH;
+            document.getElementById('statMedium').textContent = counts.MEDIUM;
+            document.getElementById('statLow').textContent = counts.LOW;
+        }
+        
+        // Show student incidents modal
+        function showStudentIncidents(seatNo, rollNo, name) {
+            const modal = document.getElementById('modal');
+            const title = document.getElementById('modalTitle');
+            const body = document.getElementById('modalBody');
+            
+            title.textContent = `${name} — Seat ${seatNo}`;
+            
+            // Filter incidents for this student
+            const studentIncidents = incidentData.filter(inc => inc.roll_no === rollNo);
+            
+            if (studentIncidents.length === 0) {
+                body.innerHTML = '<p style="color: #888;">No incidents recorded for this student.</p>';
+            } else {
+                body.innerHTML = studentIncidents.map(inc => `
+                    <div class="incident-history-item">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span class="severity-badge ${inc.severity}">${inc.severity}</span>
+                            <span style="font-size: 0.8rem; color: #888;">
+                                ${new Date(inc.timestamp).toLocaleString()}
+                            </span>
+                        </div>
+                        <div style="font-weight: 500;">${formatEventType(inc.event_type)}</div>
+                        <div style="font-size: 0.8rem; color: #888; margin-top: 4px;">
+                            Score: +${inc.score_delta} (Total: ${inc.total_score})
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            modal.classList.add('active');
+        }
+        
+        // Close modal
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+        
+        // Close modal on outside click
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target.id === 'modal') closeModal();
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>

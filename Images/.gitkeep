@@ -1,0 +1,3 @@
+# This directory contains student enrollment images
+# Structure: Images/{roll_no}_{name}/image1.jpg, image2.jpg, ...
+# Example: Images/CS2101_Rahul Sharma/front.jpg
