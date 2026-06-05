@@ -1,41 +1,173 @@
-```markdown
-# ISESS - Integrated Smart Examination Surveillance System
+# 🎓 ISESS – Integrated Smart Examination Surveillance System
 
-**ISESS** is an intelligent, real-time AI-powered examination monitoring and attendance system designed to enhance fairness, security, and efficiency in both physical and hybrid examination environments.
+## Overview
 
-Built with a modular architecture, ISESS combines computer vision, deep learning, and behavioral analysis to automate attendance marking and detect suspicious activities during exams.
+**ISESS (Integrated Smart Examination Surveillance System)** is an AI-powered examination monitoring and attendance management platform designed to improve fairness, security, and operational efficiency in physical and hybrid examination environments.
+
+The system integrates **Computer Vision**, **Deep Learning**, **Face Recognition**, **Behavior Analysis**, and **Real-Time Monitoring** to automate student attendance, detect suspicious activities, and assist invigilators with intelligent decision-making.
+
+---
+
+## 🚀 Key Features
+
+### 📍 Environment A – Smart Attendance System
+
+A secure entry-point attendance system deployed at the examination hall entrance.
+
+#### Features
+
+* Real-time face recognition using **face_recognition**
+* Liveness verification through **Eye Aspect Ratio (EAR)** blink detection
+* Deepfake and photo spoof detection using **LBP + SVM**
+* Automated student attendance marking
+* Intelligent seat allocation and assignment
+* Voice-based feedback and guidance
+* Anti-duplication mechanism with cooldown protection
 
 ---
 
-## ✨ Key Features
+### 📍 Environment B – Intelligent Examination Monitoring
 
-### Environment A - Attendance System (Door)
-- Real-time face recognition using `face_recognition`
-- Liveness detection via Eye Aspect Ratio (EAR) blink analysis
-- Deepfake & photo spoof detection using LBP + SVM
-- Automatic seat assignment
-- Voice feedback for students
-- Anti-duplication with cooldowns
+A real-time surveillance and behavioral analysis system deployed inside examination halls.
 
-### Environment B - Monitoring System (Exam Hall)
-- YOLOv8-based object detection (phones, laptops)
-- Custom suspicious paper (chit) detection
-- MediaPipe-based head pose estimation
-  - Short head turns
-  - Sustained head turns (copying)
-  - Repeated turn patterns
-- Intelligent incident scoring with behavior pattern detection
-- Real-time ring buffer video clip saving (5s pre + post incident)
-- Live invigilator dashboard with Socket.IO
+#### Features
 
-### Additional Capabilities
-- Interactive seat zone calibration
-- Student enrollment with multi-pose face capture
-- Firebase & SendGrid alerts for high-severity incidents
-- Comprehensive research metrics & visualization generator
-- Fake data generator for testing and research
+* **YOLOv8**-based object detection
+
+  * Mobile phone detection
+  * Laptop detection
+  * Unauthorized object identification
+
+* Custom examination chit/paper detection
+
+* **MediaPipe** head pose estimation
+
+  * Short head-turn detection
+  * Sustained head-turn monitoring
+  * Repetitive head movement pattern analysis
+
+* Intelligent behavior scoring engine
+
+* Suspicious activity pattern recognition
+
+* Real-time incident detection and alert generation
 
 ---
+
+## 🎥 Incident Recording System
+
+To preserve evidence while minimizing storage requirements:
+
+* Ring buffer architecture
+* Saves **5 seconds before** and **5 seconds after** detected incidents
+* Automatic incident clip generation
+* Timestamped evidence storage
+
+---
+
+## 📊 Live Invigilator Dashboard
+
+Real-time monitoring interface powered by **Socket.IO**.
+
+### Dashboard Features
+
+* Live camera feeds
+* Student activity tracking
+* Incident notifications
+* Suspicion score visualization
+* Attendance monitoring
+* Real-time examination analytics
+
+---
+
+## 🔔 Alert & Notification System
+
+For high-severity incidents, ISESS supports:
+
+* Firebase Cloud Notifications
+* Email alerts using SendGrid
+* Real-time dashboard warnings
+* Automated evidence attachment
+
+---
+
+## ⚙️ Additional Capabilities
+
+### Student Enrollment Module
+
+* Multi-pose facial image capture
+* Dataset generation
+* Automatic profile creation
+
+### Seat Zone Calibration
+
+* Interactive examination hall mapping
+* Dynamic seat-zone configuration
+
+### Research & Analytics Module
+
+* Performance metrics generation
+* Incident statistics visualization
+* Behavioral trend analysis
+* Automated chart creation
+
+### Testing Framework
+
+* Synthetic student data generation
+* Fake attendance simulation
+* Research dataset creation
+
+---
+
+## 🏗️ Technology Stack
+
+### Artificial Intelligence
+
+* YOLOv8
+* Face Recognition
+* MediaPipe
+* OpenCV
+* Scikit-learn
+* LBP Feature Extraction
+* SVM Classification
+
+### Backend & Communication
+
+* Python
+* Flask
+* Socket.IO
+* Firebase
+* SendGrid
+
+### Data Processing
+
+* NumPy
+* Pandas
+* Matplotlib
+
+---
+
+## 🎯 Applications
+
+* University Examinations
+* Competitive Exams
+* Online-Proctored Assessments
+* Hybrid Examination Environments
+* Academic Integrity Research
+* Smart Campus Security Systems
+
+---
+
+## 📈 Impact
+
+ISESS aims to reduce manual invigilation workload, improve examination integrity, automate attendance management, and provide explainable AI-assisted monitoring for modern examination environments.
+
+---
+
+## 📜 License
+
+This project is intended for academic research, educational use, and intelligent examination monitoring applications.
+
 
 ## 🛠️ Tech Stack
 
